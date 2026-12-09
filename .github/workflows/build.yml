@@ -33,7 +33,13 @@ jobs:
           sed -i '/^\[app\]/a android.api = 34' buildozer.spec
       - name: Build APK
         run: |
-          buildozer android debug > build.log 2>&1 || { echo "=== LAST 60 LINES ==="; tail -n 60 build.log; exit 1; }
+          buildozer android debug > build.log 2>&1 || {
+            echo "=== BEFORE FAILURE ==="
+            grep -n -B 40 -m 1 "Command failed" build.log | cut -c1-220
+            echo "=== ERROR LINES ==="
+            grep -n -i -E "error|failed|fatal|not found|cannot|no such" build.log | grep -v -E "performance hint|noexcept|Exception check|raise exceptions" | tail -n 25 | cut -c1-220
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: package
